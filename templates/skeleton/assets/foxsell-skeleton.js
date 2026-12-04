@@ -414,7 +414,12 @@ class FoxSellMixMatch extends HTMLElement {
   }
 
   validateAddOns(isItemsValid) {
-    const { allowedIds, maximum, addOnStrategy } = this.getAddOnsConfig();
+    const { allowedIds, maximum, addOnStrategy, enabled } = this.getAddOnsConfig();
+
+    if (!enabled) {
+      this.clearAddOns(false);
+      return true;
+    }
 
     if(addOnStrategy === 'automatic_add') {
       if(isItemsValid) {
