@@ -1,0 +1,209 @@
+{% liquid
+  assign bundle_product = bundle_product | default: product
+  assign app_namespace = 'app--67872686081'
+  assign bundle_config = bundle_product.metafields[app_namespace].dynamic_add_ons_bundle.value
+  assign bundle_id = bundle_config.bundle_id
+  assign additional_settings = bundle_product.metafields[app_namespace].additional_settings.value
+  if additional_settings == blank
+    assign additional_settings = bundle_product.metafields.custom.foxsell_additional_settings.value
+  endif
+%}
+
+{% if bundle_product and bundle_config %}
+  <link rel="stylesheet" href="{{ 'fs-basic.css' | asset_url }}">
+
+  {% style %}
+    #shopify-section-{{ section.id }} fs-mix-match,
+    .fs-overlay-root,
+    fs-product-panel {
+      --fs-color-primary: {{ section.settings.color_primary | default: '#000000' }};
+      --fs-color-primary-text: {{ section.settings.color_primary_text | default: '#ffffff' }};
+      --fs-color-secondary: {{ section.settings.color_secondary | default: '#000000' }};
+      --fs-color-secondary-text: {{ section.settings.color_secondary_text | default: '#e5e5e5' }};
+      --fs-color-text: {{ section.settings.color_text | default: '#000000' }};
+      --fs-color-muted: {{ section.settings.color_muted | default: '#6b6b6b' }};
+      --fs-color-border: {{ section.settings.color_border | default: '#d3d3d3' }};
+      --fs-color-background: {{ section.settings.color_background | default: '#ffffff' }};
+      --fs-color-surface: {{ section.settings.color_surface | default: '#f4f4f4' }};
+      --fs-radius-card: {{ section.settings.card_border_radius | default: 0 }}px;
+      --fs-radius-button: {{ section.settings.button_border_radius | default: 0 }}px;
+      --fs-summary-offset: {{ section.settings.summary_top | default: 16 }}px;
+    }
+  {% endstyle %}
+
+  <fs-mix-match class="fs-mix-match">
+    <div class="fs-category-list">
+      {% if bundle_config.options_v2.value.size > 0 %}
+        <fs-bundle-options class="fs-bundle-options fs-bundle-options--lead">
+          {% for option in bundle_config.options_v2.value %}
+            <button type="button" class="fs-bundle-option {% if forloop.first %}fs-bundle-option-selected{% endif %}" data-option-id="{{ option.variant_id }}">
+              <span class="fs-bundle-option-title">{{ option.title }}</span>
+              <span class="fs-bundle-option-price">
+                {% if option.price.strategy == 'fixed_pricing' %}
+                  {{ option.price.value | times: 100 | money }}
+                {% else %}
+                  {{ option.price.value }}% off
+                {% endif %}
+              </span>
+            </button>
+          {% endfor %}
+        </fs-bundle-options>
+      {% endif %}
+      {% for category in bundle_config.categories.value %}
+        <div class="fs-category">
+          <fs-category-header data-category="{{ category.title }}">
+            <div class="fs-category-title">{{ category.title }}
+              {% unless bundle_config.options_v2.value.size > 0 %} 
+                <span data-quantity>(0/{{ category.quantity }})</span>
+              {% endunless %}
+            </div>
+          </fs-category-header>
+          <div class="fs-category-items">
+            {% for p in category.products %}
+              {% liquid
+                assign int_product_id = p.id | times: 1
+                assign product_ref = null
+                paginate bundle_config.products.value by 128
+                  for ref in bundle_config.products.value
+                    if ref.id == int_product_id
+                      assign product_ref = ref
+                      break
+                    endif
+                  endfor
+                endpaginate
+              %}
+              {% if product_ref %}
+                {% render 'fs-basic-product-card', 
+                  product: product_ref, 
+                  allowed_variants: p.variants,
+                  bundle_config: bundle_config,
+                  category: category.title
+                %}
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+
+      <div class="fs-category">
+        <fs-category-header data-category="__addons__">
+          <div class="fs-category-title">Add-ons <span data-quantity>(0/{{ bundle_config.settings.add_on.maximum }})</span></div>
+        </fs-category-header>
+        <div class="fs-category-items">
+          {% paginate bundle_config.add_on_products.value by 128 %}
+            {% for add_on in bundle_config.add_on_products.value %}
+              {% liquid
+                assign allowed_variants = null
+                for add_on_property in bundle_config.add_on_product_properties.value
+                  if add_on_property[0] contains add_on.id
+                    assign allowed_variants = add_on_property[1].variants
+                    break
+                  endif
+                endfor
+              %}
+              {% if add_on %}
+                {% render 'fs-basic-product-card', 
+                  product: add_on, 
+                  allowed_variants: allowed_variants,
+                  bundle_config: bundle_config,
+                  category: '__addons__',
+                  add_on: true
+                %}
+              {% endif %}
+            {% endfor %}
+          {% endpaginate %}
+        </div>
+      </div>
+    </div>
+
+    <fs-bundle-summary class="fs-bundle-summary">
+      <div class="fs-bundle-summary-header">
+        <div class="fs-bundle-summary-title">{{ section.settings.summary_heading | default: 'My Bundle' }}</div>
+        <button
+          type="button"
+          class="fs-bundle-summary-toggle"
+          aria-expanded="false"
+          aria-controls="fs-bundle-details-{{ section.id }}"
+          aria-label="Show bundle items"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </button>
+      </div>
+      {% if bundle_config.options_v2.value.size > 0 %}
+        <fs-bundle-options class="fs-bundle-options fs-bundle-options--summary">
+          {% for option in bundle_config.options_v2.value %}
+            <button type="button" class="fs-bundle-option {% if forloop.first %}fs-bundle-option-selected{% endif %}" data-option-id="{{ option.variant_id }}">
+              <span class="fs-bundle-option-title">{{ option.title }}</span>
+              <span class="fs-bundle-option-price">
+                {% if option.price.strategy == 'fixed_pricing' %}
+                  {{ option.price.value | times: 100 | money }}
+                {% else %}
+                  {{ option.price.value }}% off
+                {% endif %}
+              </span>
+            </button>
+          {% endfor %}
+        </fs-bundle-options>
+      {% endif %}
+      <details class="fs-bundle-summary-details" id="fs-bundle-details-{{ section.id }}">
+        <summary class="fs-bundle-summary-disclosure" tabindex="-1">
+          <fs-bundle-progress
+            class="fs-bundle-progress"
+            data-progress-text="{{ section.settings.progress_text | escape }}"
+            data-completed-text="{{ section.settings.completed_text | escape }}"
+          ></fs-bundle-progress>
+        </summary>
+        <fs-bundle-lines class="fs-bundle-lines">
+          <span data-empty>{{ section.settings.empty_summary_text | default: 'Your bundle is empty' }}</span>
+        </fs-bundle-lines>
+      </details>
+      <fs-product-form class="foxsell-mix-match__summary-form" data-variant-id="{{ bundle_product.selected_or_first_available_variant.id }}">
+        {% form 'product', bundle_product %}
+          <input type="hidden" name="id" value="{{ bundle_product.selected_or_first_available_variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <input type="hidden" name="properties[__foxsell:dynamic_add_on_bundle_id]" value="{{ bundle_id }}">
+          <input type="hidden" name="properties[__foxsell:dynamic_add_on_bundle_items]" value="">
+          <input type="hidden" name="properties[__foxsell:dynamic_add_on_bundle_savings]" value="">
+          <span class="foxsell-product-form__error" role="alert"></span>
+          <button type="submit" class="fs-button fs-button-primary" disabled>
+            <span>{{ section.settings.add_to_cart_text | default: 'Add to Cart -' }}</span>
+            <s data-compare hidden></s>
+            <span data-total>{{ 0 | money }}</span>
+          </button>
+        {% endform %}
+      </fs-product-form>
+    </fs-bundle-summary>
+
+    <script data-config type="application/json">
+      {
+        "currencyFormat": "{{ shop.money_format }}",
+        "locales": {
+          "addToBundle": {{ section.settings.add_to_bundle_text | default: 'Add to Bundle' | json }},
+          "outOfStock": {{ section.settings.out_of_stock_text | default: 'Out of Stock' | json }},
+          "unavailable": {{ section.settings.unavailable_text | default: 'Unavailable' | json }},
+          "addon": {{ section.settings.addon_label | default: 'Add on' | json }},
+          "free": {{ section.settings.free_label | default: 'Free' | json }}
+        },
+        "config": {{ bundle_config | json }},
+        "additionalSettings": {{ additional_settings | json }},
+        "products": [
+          {% paginate bundle_config.products.value by 128 %}
+            {% for product in bundle_config.products.value %}
+              {{ product | json }}{% unless forloop.last %},{% endunless %}
+            {% endfor %}
+          {% endpaginate %}
+          {% paginate bundle_config.add_on_products.value by 128 %}
+            {% if bundle_config.products.value.size > 0 and bundle_config.add_on_products.value.size > 0 %},{% endif %}
+            {% for add_on in bundle_config.add_on_products.value %}
+              {{ add_on | json }}{% unless forloop.last %},{% endunless %}
+            {% endfor %}
+          {% endpaginate %}
+        ]
+      }
+    </script>
+  </fs-mix-match>
+
+  <script type="module" src="{{ 'fs-basic.js' | asset_url }}"></script>
+{% endif %}

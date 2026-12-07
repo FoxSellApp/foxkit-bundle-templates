@@ -1,0 +1,105 @@
+{% doc %}
+  @param {product} product - The product to display
+  @param {object} allowed_variants - The allowed variants
+  @param {object} bundle_config - The bundle configuration
+  @param {string} category - The category of the product
+  @param {boolean} [add_on] - Whether the product is an add-on
+{% enddoc %}
+
+{% liquid
+  assign price_strategy = bundle_config.settings.value.price.strategy
+  assign category_handle = category | handleize
+  assign panel_id = 'fs-product-panel-' | append: section.id | append: '-' | append: product.id | append: '-' | append: category_handle
+  assign panel_title_id = panel_id | append: '-title'
+%}
+
+<fs-product-card class="fs-product-card" data-addon="{{ add_on | default: false }}" data-product-id="{{ product.id }}" data-category="{{ category }}">
+  {% if product.featured_image or product.images.size > 1 %}
+    <div class="fs-product-card-media">
+      {% if product.featured_image %}
+        {{ product.featured_image | image_url: width: 500 | image_tag: class: 'fs-product-card-image' }}
+      {% endif %}
+      {% if section.settings.show_second_image_on_hover and product.images.size > 1 %}
+        {{ product.images[1] | image_url: width: 500 | image_tag: class: 'fs-product-card-image fs-product-card-image--secondary' }}
+      {% endif %}
+      <button type="button" class="fs-product-info" aria-expanded="false" aria-controls="{{ panel_id }}" aria-label="Show product information">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+          <path d="M8 7.2V11" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+          <circle cx="8" cy="5" r="0.75" fill="currentColor"></circle>
+        </svg>
+      </button>
+    </div>
+  {% endif %}
+  <div class="fs-product-card-heading">
+    <div class="fs-product-card-title-row">
+      <div class="fs-product-card-title">{{ product.title }}</div>
+      {% unless product.featured_image or product.images.size > 1 %}
+        <button type="button" class="fs-product-info" aria-expanded="false" aria-controls="{{ panel_id }}" aria-label="Show product information">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+            <path d="M8 7.2V11" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+            <circle cx="8" cy="5" r="0.75" fill="currentColor"></circle>
+          </svg>
+        </button>
+      {% endunless %}
+    </div>
+    {% unless price_strategy == "fixed_pricing" and add_on != true %}
+      <p class="fs-product-card-price">
+        <s data-price-compare hidden></s>
+        <span data-price>{{ product.price | money }}</span>
+      </p>
+    {% endunless %}
+  </div>
+  {% render 'fs-basic-product-options', 
+    product: product, 
+    allowed_variants: allowed_variants 
+  %}
+  <fs-quantity-buttons>
+    <button type="button" class="fs-button fs-button-primary fs-add-to-bundle" disabled>{{ section.settings.add_to_bundle_text | default: 'Add to Bundle' }}</button>
+    <div class="fs-quantity-stepper" hidden>
+      <button type="button" class="fs-button fs-button-tertiary" data-decrease aria-label="Decrease quantity" disabled>−</button>
+      <span data-quantity>1</span>
+      <button type="button" class="fs-button fs-button-tertiary" data-increase aria-label="Increase quantity" disabled>+</button>
+    </div>
+  </fs-quantity-buttons>
+  <fs-product-panel id="{{ panel_id }}" class="fs-product-panel" hidden role="dialog" aria-modal="false" aria-labelledby="{{ panel_title_id }}">
+    <div class="fs-product-panel-header">
+      <div class="fs-product-panel-title" id="{{ panel_title_id }}">{{ product.title }}</div>
+      <button type="button" class="fs-product-panel-close" aria-label="Hide product information">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="fs-product-panel-body">
+      {% if product.featured_image %}
+        {{ product.featured_image | image_url: width: 800 | image_tag: class: 'fs-product-panel-image', alt: product.title }}
+      {% endif %}
+      <div class="fs-product-panel-purchase">
+        {% unless price_strategy == "fixed_pricing" and add_on != true %}
+          <p class="fs-product-card-price">
+            <s data-price-compare hidden></s>
+            <span data-price>{{ product.price | money }}</span>
+          </p>
+        {% endunless %}
+        {% render 'fs-basic-product-options',
+          product: product,
+          allowed_variants: allowed_variants,
+          id_prefix: panel_id
+        %}
+        <fs-quantity-buttons>
+          <button type="button" class="fs-button fs-button-primary fs-add-to-bundle" disabled>{{ section.settings.add_to_bundle_text | default: 'Add to Bundle' }}</button>
+          <div class="fs-quantity-stepper" hidden>
+            <button type="button" class="fs-button fs-button-tertiary" data-decrease aria-label="Decrease quantity" disabled>−</button>
+            <span data-quantity>1</span>
+            <button type="button" class="fs-button fs-button-tertiary" data-increase aria-label="Increase quantity" disabled>+</button>
+          </div>
+        </fs-quantity-buttons>
+      </div>
+      {% if product.description != blank %}
+        <div class="fs-product-panel-description">{{ product.description }}</div>
+      {% endif %}
+    </div>
+  </fs-product-panel>
+</fs-product-card>
