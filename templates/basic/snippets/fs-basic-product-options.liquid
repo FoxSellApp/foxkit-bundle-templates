@@ -1,0 +1,110 @@
+{% doc %}
+  @param {product} product - The product to display
+  @param {object} [allowed_variants] - The variants that are allowed to be selected
+  @param {string} [type] - 'select' (default) or 'radio'
+  @param {string} [id_prefix] - Prefix for field ids so a second copy stays unique
+{% enddoc %}
+
+{% liquid
+  assign selected_variant = nil
+  assign fallback_variant = nil
+  if allowed_variants != blank
+    for variant in product.variants
+      assign id_key = variant.id | append: ''
+      assign gid_key = 'gid://shopify/ProductVariant/' | append: variant.id
+      if allowed_variants[id_key] == nil and allowed_variants[gid_key] == nil
+        continue
+      endif
+      if fallback_variant == nil
+        assign fallback_variant = variant
+      endif
+      if variant.available
+        assign selected_variant = variant
+        break
+      endif
+    endfor
+    if selected_variant == nil
+      assign selected_variant = fallback_variant
+    endif
+  endif
+%}
+
+{% capture script_data %}
+  <script data-variants type="application/json">
+    {
+      "variants": [
+        {% paginate product.variants by 250 %}
+          {% for variant in product.variants %}
+            {
+              "id": {{ variant.id }},
+              "available": {{ variant.available }},
+              "inventory_quantity": {{ variant.inventory_quantity }},
+              "inventory_management": {{ variant.inventory_management | json }},
+              "inventory_policy": {{ variant.inventory_policy | json }},
+              "options": {{ variant.options | json }},
+              "option_1": "{{ variant.option1 }}",
+              "option_2": "{{ variant.option2 }}",
+              "option_3": "{{ variant.option3 }}"
+            }{% unless forloop.last %},{% endunless %}
+          {% endfor %}
+        {% endpaginate %}
+      ],
+      "allowed_variants": {{ allowed_variants | json }}
+    }
+  </script>
+{% endcapture %}
+
+{% if type == 'radio' %}
+  <fs-variant-radio>
+    {% for option in product.options_with_values %}
+      <fieldset>
+        <legend>{{ option.name }}</legend>
+        {% for value in option.values %}
+          {% liquid
+            assign is_selected = false
+            if selected_variant
+              if option.position == 1 and selected_variant.option1 == value
+                assign is_selected = true
+              elsif option.position == 2 and selected_variant.option2 == value
+                assign is_selected = true
+              elsif option.position == 3 and selected_variant.option3 == value
+                assign is_selected = true
+              endif
+            endif
+          %}
+          <label>
+            <input type="radio" name="{% if id_prefix != blank %}{{ id_prefix }}-{% endif %}{{ option.name }}" value="{{ value }}"{% if is_selected %} checked{% endif %}>
+            {{ value }}
+          </label>
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+    {{ script_data }}
+  </fs-variant-radio>
+{% else %}
+  <fs-variant-select>
+    {% for option in product.options_with_values %}
+      <fieldset>
+        <legend>{{ option.name }}</legend>
+        <select name="{% if id_prefix != blank %}{{ id_prefix }}-{% endif %}{{ option.name }}" id="{% if id_prefix != blank %}{{ id_prefix }}-{% endif %}{{ option.name }}">
+          {% for value in option.values %}
+            {% liquid
+              assign is_selected = false
+              if selected_variant
+                if option.position == 1 and selected_variant.option1 == value
+                  assign is_selected = true
+                elsif option.position == 2 and selected_variant.option2 == value
+                  assign is_selected = true
+                elsif option.position == 3 and selected_variant.option3 == value
+                  assign is_selected = true
+                endif
+              endif
+            %}
+            <option value="{{ value }}"{% if is_selected %} selected{% endif %}>{{ value }}</option>
+          {% endfor %}
+        </select>
+      </fieldset>
+    {% endfor %}
+    {{ script_data }}
+  </fs-variant-select>
+{% endif %}

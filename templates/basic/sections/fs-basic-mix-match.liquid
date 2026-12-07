@@ -1,0 +1,202 @@
+<div class="{{ section.settings.wrapper_classes }}">
+  {% render 'fs-basic-mix-match', bundle_product: section.settings.bundle_product %}
+</div>
+
+{% schema %}
+{
+  "name": "FoxSell Basic",
+  "settings": [
+    {
+      "type": "product",
+      "id": "bundle_product",
+      "label": "Bundle product"
+    },
+    {
+      "type": "text",
+      "id": "wrapper_classes",
+      "label": "Wrapper CSS classes",
+      "default": "section section--width",
+      "info": "Add custom classes to the wrapper"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "color_primary",
+      "label": "Primary",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "color_primary_text",
+      "label": "Primary text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "color_secondary",
+      "label": "Secondary",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "color_secondary_text",
+      "label": "Secondary text",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "color",
+      "id": "color_text",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "color_muted",
+      "label": "Muted",
+      "default": "#6b6b6b"
+    },
+    {
+      "type": "color",
+      "id": "color_border",
+      "label": "Border",
+      "default": "#d3d3d3"
+    },
+    {
+      "type": "color",
+      "id": "color_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "color_surface",
+      "label": "Surface",
+      "default": "#f4f4f4"
+    },
+    {
+      "type": "header",
+      "content": "Corner radius"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 25,
+      "step": 1,
+      "unit": "px",
+      "label": "Card",
+      "info": "Product cards and the bundle summary.",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "min": 0,
+      "max": 25,
+      "step": 1,
+      "unit": "px",
+      "label": "Button",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Product cards"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_second_image_on_hover",
+      "label": "Show second image on hover",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Summary"
+    },
+    {
+      "type": "range",
+      "id": "summary_top",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "label": "Top offset",
+      "info": "Clears a fixed header when the summary sticks.",
+      "default": 16
+    },
+    {
+      "type": "text",
+      "id": "summary_heading",
+      "label": "Heading",
+      "default": "My Bundle"
+    },
+    {
+      "type": "text",
+      "id": "empty_summary_text",
+      "label": "Text when bundle is empty",
+      "default": "Your bundle is empty"
+    },
+    {
+      "type": "text",
+      "id": "progress_text",
+      "label": "Progress text",
+      "default": "Add _remainingQuantity more to get _discount",
+      "info": "[Progress message formatting options](https://app.notion.com/p/foxsell/Progress-Message-Formatting-Options-33bcbdac989b80ada9abd5085d8f15ed)"
+    },
+    {
+      "type": "text",
+      "id": "completed_text",
+      "label": "Completed text",
+      "default": "You got _discount",
+      "info": "[Progress message formatting options](https://app.notion.com/p/foxsell/Progress-Message-Formatting-Options-33bcbdac989b80ada9abd5085d8f15ed)"
+    },
+    {
+      "type": "header",
+      "content": "Locale"
+    },
+    {
+      "type": "text",
+      "id": "add_to_bundle_text",
+      "label": "Add to bundle",
+      "default": "Add to Bundle"
+    },
+    {
+      "type": "text",
+      "id": "out_of_stock_text",
+      "label": "Out of stock",
+      "default": "Out of Stock"
+    },
+    {
+      "type": "text",
+      "id": "unavailable_text",
+      "label": "Unavailable",
+      "default": "Unavailable"
+    },
+    {
+      "type": "text",
+      "id": "add_to_cart_text",
+      "label": "Add to cart",
+      "default": "Add to Cart -"
+    },
+    {
+      "type": "text",
+      "id": "addon_label",
+      "label": "Add on",
+      "default": "Add on"
+    },
+    {
+      "type": "text",
+      "id": "free_label",
+      "label": "Free",
+      "default": "Free"
+    }
+  ],
+  "presets": [
+    {
+      "name": "FoxSell Basic"
+    }
+  ]
+}
+{% endschema %}
