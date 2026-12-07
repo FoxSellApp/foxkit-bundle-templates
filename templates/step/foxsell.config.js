@@ -1,8 +1,8 @@
 export default {
   name: "Step",
-  group: "Step by Step Builder",
+  group: "Guided Steps Bundle Builder",
   subgroup: "",
-  description: "Guided builder that walks through one category at a time, with quantity rules and progress",
+  description: "A guided, step-by-step flow to build the perfect bundle.\n\n- Walk through one category at a time\n- Set quantity rules for each step\n- Track progress through the builder\n- Guide customers through product selection",
   entrypoint: "./src/entries/index.js",
   /** When false, skip copying files under `src/templates/` (preserves theme/dist templates). */
   overwriteTemplates: true,
