@@ -1,8 +1,8 @@
 export default {
   name: "Glow",
-  group: "Tiered Mix & Match Bundle Builder",
+  group: "Tiered Bundle Builder",
   subgroup: "",
-  description: "Two-step bundle builder with category navigation, add-ons, and a sticky summary",
+  description: "Tiered pricing so bigger boxes get better deals.\n\n- Two-step bundle-building experience\n- Browse products by category\n- Tiered quantity-based pricing\n- Add-ons and free gifts\n- Sticky bundle summary",
   entrypoint: "./src/entries/index.js",
   /** When false, skip copying files under `src/templates/` (preserves theme/dist templates). */
   overwriteTemplates: true,
