@@ -706,8 +706,15 @@ class FoxSellMixMatch extends HTMLElement {
       } else {
         discountValue = this.config.settings.price.value;
       }
-      totalDiscount = (discountValue / 100) * itemsTotalPrice;
-      totalPrice = (itemsTotalPrice - totalDiscount) + addOnsTotalPrice;
+      const discountedItemsTotal = this.getSelectedItems().reduce((sum, item) => {
+        const unitPrice = item.foxsell_price ?? item.price;
+        const discountedUnitPrice = unitPrice * (100 - discountValue) / 100;
+
+        const discountedUnit = Math.round(discountedUnitPrice + Number.EPSILON * unitPrice);
+        return sum + discountedUnit * item.quantity;
+      }, 0);
+      totalDiscount = Math.max(itemsTotalPrice - discountedItemsTotal, 0);
+      totalPrice = discountedItemsTotal + addOnsTotalPrice;
     } else {
       if(qaoEnabled) {
         const validOption = this.getCurrentValidOption() ?? this.config.options[0];
