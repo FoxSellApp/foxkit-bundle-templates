@@ -1,6 +1,4 @@
-'use strict';
-
-var foxsell_js = require('https://cdn.jsdelivr.net/npm/@foxsell/foxsell-js@0/dist/foxsell.js');
+import { FoxSell } from 'https://cdn.jsdelivr.net/npm/@foxsell/foxsell-js@0/dist/foxsell.js';
 
 const defaultLocales = {
   addToBundle: 'Add to Bundle',
@@ -21,7 +19,7 @@ class FoxSellMixMatch extends HTMLElement {
     this.inventoryStore = this.buildInventoryStore(this);
     this.currencyFormat = this.data.currencyFormat;
     this.initCurrencyFormatter();
-    this.foxsell = new foxsell_js.FoxSell({
+    this.foxsell = new FoxSell({
       config: this.data.config,
       additionalSettings: this.data.additionalSettings ?? {},
       hooks: {
