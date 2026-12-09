@@ -1,4 +1,4 @@
-import { FoxSell } from 'https://cdn.jsdelivr.net/npm/@foxsell/foxsell-js@0/dist/foxsell.js';
+import { FoxSell } from 'https://cdn.jsdelivr.net/npm/@foxsell/foxsell-js@1/dist/foxsell.js';
 
 const defaultLocales = {
   addToBundle: 'Add to Bundle',
