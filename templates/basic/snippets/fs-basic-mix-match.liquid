@@ -7,6 +7,11 @@
   if additional_settings == blank
     assign additional_settings = bundle_product.metafields.custom.foxsell_additional_settings.value
   endif
+  assign add_on_strategy = additional_settings.add_on_settings.strategy | default: 'add_on_step'
+  assign show_add_ons = false
+  if bundle_config.add_on_products.value.size > 0 and add_on_strategy == 'add_on_step'
+    assign show_add_ons = true
+  endif
 %}
 
 {% if bundle_product and bundle_config %}
@@ -85,35 +90,37 @@
         </div>
       {% endfor %}
 
-      <div class="fs-category">
-        <fs-category-header data-category="__addons__">
-          <div class="fs-category-title">Add-ons <span data-quantity>(0/{{ bundle_config.settings.add_on.maximum }})</span></div>
-        </fs-category-header>
-        <div class="fs-category-items">
-          {% paginate bundle_config.add_on_products.value by 128 %}
-            {% for add_on in bundle_config.add_on_products.value %}
-              {% liquid
-                assign allowed_variants = null
-                for add_on_property in bundle_config.add_on_product_properties.value
-                  if add_on_property[0] contains add_on.id
-                    assign allowed_variants = add_on_property[1].variants
-                    break
-                  endif
-                endfor
-              %}
-              {% if add_on %}
-                {% render 'fs-basic-product-card', 
-                  product: add_on, 
-                  allowed_variants: allowed_variants,
-                  bundle_config: bundle_config,
-                  category: '__addons__',
-                  add_on: true
+      {% if show_add_ons %}
+        <div class="fs-category">
+          <fs-category-header data-category="__addons__">
+            <div class="fs-category-title">Add-ons <span data-quantity>(0/{{ bundle_config.settings.add_on.maximum }})</span></div>
+          </fs-category-header>
+          <div class="fs-category-items">
+            {% paginate bundle_config.add_on_products.value by 128 %}
+              {% for add_on in bundle_config.add_on_products.value %}
+                {% liquid
+                  assign allowed_variants = null
+                  for add_on_property in bundle_config.add_on_product_properties.value
+                    if add_on_property[0] contains add_on.id
+                      assign allowed_variants = add_on_property[1].variants
+                      break
+                    endif
+                  endfor
                 %}
-              {% endif %}
-            {% endfor %}
-          {% endpaginate %}
+                {% if add_on %}
+                  {% render 'fs-basic-product-card', 
+                    product: add_on, 
+                    allowed_variants: allowed_variants,
+                    bundle_config: bundle_config,
+                    category: '__addons__',
+                    add_on: true
+                  %}
+                {% endif %}
+              {% endfor %}
+            {% endpaginate %}
+          </div>
         </div>
-      </div>
+      {% endif %}
     </div>
 
     <fs-bundle-summary class="fs-bundle-summary">
